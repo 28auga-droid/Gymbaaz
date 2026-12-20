@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FitFree</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16a34a"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%2316a34a'/%3E%3Cg fill='white'%3E%3Crect x='7' y='17' width='6' height='14' rx='2'/%3E%3Crect x='14' y='13' width='6' height='22' rx='2'/%3E%3Crect x='28' y='13' width='6' height='22' rx='2'/%3E%3Crect x='35' y='17' width='6' height='14' rx='2'/%3E%3Crect x='20' y='22' width='8' height='4'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--bg:#f1f3fb;--card:#fff;--tx:#1b1f2a;--mu:#667085;--bd:#e6e8f0}
+@media(prefers-color-scheme:dark){:root{--bg:#12141c;--card:#1c202b;--tx:#eef0f6;--mu:#9aa3b5;--bd:#2d3342}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:40px}
+button{font:inherit;cursor:pointer}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px;background:linear-gradient(135deg,#16a34a,#0ea5e9 60%,#6366f1);color:#fff;border-radius:0 0 24px 24px}
+h1{font-size:23px;margin:0}h1 span{color:#fde68a}
+#sh{background:#fff;color:#0f766e;border:0;border-radius:20px;padding:8px 16px;font-weight:700}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 6px}
+nav button{white-space:nowrap;border:2px solid var(--c);background:var(--card);color:var(--tx);border-radius:22px;padding:8px 14px;font-weight:600}
+nav button.on{background:var(--c);color:#fff}
+main{padding:8px 16px}
+details{margin-bottom:12px;border-radius:18px;background:var(--card);border:1px solid var(--bd);overflow:hidden;box-shadow:0 2px 8px #0001}
+summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));font-size:17px}
+summary::-webkit-details-marker{display:none}summary b{flex:1}
+summary i{font-style:normal;background:#fff3;border-radius:12px;padding:2px 10px;font-size:13px}
+summary::after{content:"⌄";font-size:20px;transition:.2s}details[open] summary::after{transform:rotate(180deg)}
+.ic{width:40px;height:40px;border-radius:12px;background:#fff3;display:grid;place-items:center;font-size:22px}
+.bd{padding:12px}
+.card{border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--bg)}
+.h{display:flex;align-items:center;gap:10px;margin-bottom:6px}.h h3{margin:0;font-size:16px}
+.ic2{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));display:grid;place-items:center;font-size:18px}
+.card pre{white-space:pre-wrap;font:inherit;margin:0 0 10px;color:var(--mu)}.card pre:empty{display:none}
+.media img,.media video{width:100%;border-radius:10px;margin-bottom:8px;max-height:60vh;object-fit:contain;background:#000}
+.act{display:flex;gap:8px}.act button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px}
+.ad{width:100%;border:2px dashed var(--c1);background:none;color:var(--c1);border-radius:12px;padding:11px;font-weight:700}
+.ng{width:100%;border:0;background:linear-gradient(135deg,#334155,#64748b);color:#fff;border-radius:14px;padding:13px;font-weight:700;margin-top:4px}
+.empty{text-align:center;color:var(--mu);margin:6px 0 12px}
+dialog{width:92%;max-width:520px;border:0;border-radius:18px;background:var(--card);color:var(--tx);padding:16px}
+dialog input[type=text],dialog textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin-bottom:10px}
+dialog textarea{min-height:110px}.row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.row button{padding:9px 16px;border-radius:8px;border:1px solid var(--bd);background:none;color:var(--tx)}
+.row .pri{background:#16a34a;color:#fff;border:0}
+.pk{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pk button{border:1px solid var(--bd);background:var(--bg);border-radius:10px;padding:5px 9px;font-size:18px;color:var(--tx)}
+.pk button.on{border-color:#16a34a;background:#16a34a33}
+.th{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.th div{position:relative}
+.th img,.th video{width:70px;height:70px;object-fit:cover;border-radius:8px}
+.th b{position:absolute;top:-6px;right:-6px;background:#dc2626;color:#fff;border-radius:50%;width:20px;height:20px;text-align:center;font-size:13px;line-height:20px}
+.mw{position:relative}.md{position:absolute;top:8px;right:8px;background:#dc2626;color:#fff;border:0;border-radius:8px;padding:7px 11px;font-weight:700}
+.th b{width:30px!important;height:30px!important;line-height:30px!important;font-size:20px!important;top:-8px!important;right:-8px!important}
+:root[data-t=dark]{--bg:#12141c;--card:#1c202b;--tx:#eef0f6;--mu:#9aa3b5;--bd:#2d3342}
+:root[data-t=light]{--bg:#f1f3fb;--card:#fff;--tx:#1b1f2a;--mu:#667085;--bd:#e6e8f0}
+.sr{width:100%;padding:11px 14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font:inherit;margin-bottom:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.chips button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:18px;padding:7px 13px}.chips button.on{background:#f59e0b;color:#fff;border-color:#f59e0b}
+.box{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px}.box h3{margin:0 0 10px}
+.box input,.box select{padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin:0 6px 8px 0;width:calc(50% - 6px)}
+.box .w{width:100%}.box>button,.box p button{border:0;background:#16a34a;color:#fff;border-radius:10px;padding:9px 14px;font-weight:600;margin:0 6px 6px 0}.box button.g{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.tdy{background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;border-radius:18px;padding:16px;margin-bottom:14px}.tdy h3,.tdy p{margin:4px 0}
+.pl{display:flex;align-items:center;gap:8px;margin-bottom:8px}.pl b{width:92px;font-size:14px}.pl input{flex:1;min-width:0;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit}
+#td{font-size:64px;font-weight:800;text-align:center;margin:10px 0}
+.bar{height:8px;border-radius:6px;background:var(--bd);margin:4px 0 10px}.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#16a34a,#4ade80)}
+.sp{width:100%;height:50px}.li{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mu);padding:3px 0}.li button{background:none!important;color:#dc2626!important;border:0;padding:2px 8px!important;margin:0!important}
+.toast{position:fixed;left:16px;right:16px;bottom:24px;background:#16a34a;color:#fff;padding:14px;border-radius:14px;text-align:center;font-weight:700;z-index:99}
+</style></head><body>
+<div id="root"></div>
+<script id="seed" type="application/json">null</script>
+<script>
+const SEC=[['today','Aaj','📅'],['workouts','Workout','💪'],['posture','Posture','🧍'],['timings','Timings','⏱️'],['meals','Diet Plan','🥗'],['pre','Pre-workout','⚡'],['tools','Tracker','📈'],['timer','Timer','⏲️'],['more','Settings','⚙️']];
+const SC=['#0ea5e9','#16a34a','#2563eb','#9333ea','#ea580c','#e11d48','#0d9488','#ca8a04','#475569'];
+const P=[['#16a34a','#4ade80'],['#2563eb','#60a5fa'],['#9333ea','#c084fc'],['#ea580c','#fb923c'],['#e11d48','#fb7185'],['#0d9488','#2dd4bf'],['#ca8a04','#facc15'],['#4f46e5','#818cf8']];
+const G={workouts:[['Chest','🏋️'],['Back','🧗'],['Shoulders','🤸'],['Biceps','💪'],['Triceps','🦾'],['Legs','🦵'],['Abs / Core','🧘'],['Cardio','🏃']],
+posture:[['Lifting Form','🏋️'],['Upper Body','🧍'],['Lower Body','🦵'],['Core & Back','🧘']],
+timings:[['Workout Time','⏰'],['Rest Days','😴'],['Cardio Time','🏃'],['Sleep','🌙']],
+meals:[['Breakfast','🍳'],['Lunch','🍛'],['Snacks','🥜'],['Dinner','🥗'],['Post-workout','🥛']],
+pre:[['Pre-workout Meal','🍌'],['Supplements','💊'],['Hydration','💧'],['Warm-up','🔥']]};
+const ICONS=['🏋️','💪','🦵','🏃','🚴','🧘','🧗','🤸','🥊','🏊','🍗','🥗','💧','⏰'];
+const IC=[[/bench|chest|press|push|fly/i,'🏋️'],[/squat|leg|lunge|calf/i,'🦵'],[/curl|bicep|tricep|dip/i,'💪'],[/run|treadmill|cardio|jog/i,'🏃'],[/cycl|bike/i,'🚴'],[/plank|crunch|abs|core|yoga|stretch/i,'🧘'],[/pull|chin|row|lat/i,'🧗'],[/rope|skip|jump/i,'⚡'],[/box|punch/i,'🥊'],[/swim/i,'🏊'],[/water|drink/i,'💧'],[/egg|protein|chicken|meal/i,'🍗'],[/sleep/i,'🌙']];
+const guess=t=>{const r=IC.find(x=>x[0].test(t||''));return r&&r[1]};
+const LOGO='<svg width="32" height="32" viewBox="0 0 48 48" style="vertical-align:middle;margin-right:8px"><rect width="48" height="48" rx="12" fill="#fff"/><g fill="#16a34a"><rect x="7" y="17" width="6" height="14" rx="2"/><rect x="14" y="13" width="6" height="22" rx="2"/><rect x="28" y="13" width="6" height="22" rx="2"/><rect x="35" y="17" width="6" height="14" rx="2"/><rect x="20" y="22" width="8" height="4"/></g></svg>';
+let Q='',FV=false,S,cur='today',draft=null,dg=null;const open={};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const db=()=>new Promise((r,j)=>{const q=indexedDB.open('fitguide',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+async function get(){try{const d=await db();return await new Promise(r=>{const q=d.transaction('k').objectStore('k').get('s');q.onsuccess=()=>r(q.result);q.onerror=()=>r()})}catch(e){}}
+async function put(){try{const d=await db();await new Promise((r,j)=>{const t=d.transaction('k','readwrite');t.objectStore('k').put(S,'s');t.oncomplete=r;t.onerror=t.onabort=()=>j(t.error)})}catch(e){if(!put.w){put.w=1;alert('Dhyan dein: content browser me save nahi ho pa raha (browser ya storage ki dikkat). Share dabakar file download karein, usme sab content rahega. Aur FitFree.html ko Chrome me kholein.')}}}
+const rd=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
+async function proc(f){
+ if(f.type.startsWith('video')){
+  if(f.size>25e6&&!confirm('Ye video bada hai ('+(f.size>>20)+' MB). Phir bhi add karein? Share file bhaari ho jayegi.'))return;
+  return{t:'v',src:await rd(f)}}
+ const im=new Image();im.src=await rd(f);await im.decode();
+ const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');
+ c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+ return{t:'i',src:c.toDataURL('image/jpeg',.75)}}
+function mel(m,thumb){const e=document.createElement(m.t=='v'?'video':'img');e.src=m.src;if(m.t=='v'){e.controls=!thumb;e.preload='metadata'}return e}
+function card(en,g,p){
+ const c=document.createElement('div');c.className='card';c.style.setProperty('--c1',p[0]);c.style.setProperty('--c2',p[1]);
+ c.innerHTML=`<div class="h"><span class="ic2">${en.icon||guess(en.title)||g.i}</span><h3>${esc(en.title)}</h3></div><pre>${esc(en.notes)}</pre><div class="media"></div><div class="act"><button class="fv">${en.fav?'⭐':'☆'}</button><button class="ed">✏️ Edit</button><button class="dl">🗑️ Delete</button></div>`;
+ en.media.forEach((x,i)=>{const w=document.createElement('div');w.className='mw';w.appendChild(mel(x));const b=document.createElement('button');b.className='md';b.textContent='🗑️ Delete';b.onclick=async()=>{if(confirm('Ye photo/video delete karein?')){en.media.splice(i,1);await put();render()}};w.appendChild(b);c.querySelector('.media').appendChild(w)});
+ c.querySelector('.fv').onclick=async()=>{en.fav=!en.fav;await put();render()};
+ c.querySelector('.ed').onclick=()=>openEd(JSON.parse(JSON.stringify(en)),g);
+ c.querySelector('.dl').onclick=async()=>{if(confirm('Delete karein?')){S.e[g.id]=S.e[g.id].filter(x=>x.id!=en.id);await put();render()}};
+ return c}
+function render(){
+ document.documentElement.dataset.t=S.theme||'';
+ $('#root').innerHTML=`<header><h1>${LOGO}Fit<span>Free</span></h1><button id="sh">Share</button></header>
+ <nav>${SEC.map((s,i)=>`<button data-t="${s[0]}" style="--c:${SC[i]}" class="${s[0]==cur?'on':''}">${s[2]} ${s[1]}</button>`).join('')}</nav>
+ <main id="m"></main><dialog id="dlg"></dialog>`;
+ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{cur=b.dataset.t;render()});
+ $('#sh').onclick=share;
+ const m=$('#m');
+ if(V[cur])return V[cur](m);
+ m.innerHTML=`<input id="q" class="sr" placeholder="🔍 Exercise / notes search" value="${esc(Q)}"><div class="chips"><button id="fb" class="${FV?'on':''}">⭐ Favourites</button>${cur=='workouts'?'<button id="tp">📋 Sample exercises</button>':''}</div><div id="gl"></div>`;
+ $('#q').oninput=e=>{Q=e.target.value;fill()};$('#fb').onclick=()=>{FV=!FV;render()};
+ if($('#tp'))$('#tp').onclick=tpl;
+ fill()}
+function fill(){
+ const gl=$('#gl'),q=Q.toLowerCase();gl.innerHTML='';
+ S.g[cur].forEach((g,i)=>{
+  const l=(S.e[g.id]||[]).filter(en=>(!FV||en.fav)&&(!q||(en.title+' '+en.notes).toLowerCase().includes(q)));
+  if((q||FV)&&!l.length)return;
+  const p=P[i%P.length],d=document.createElement('details');
+  d.style.setProperty('--c1',p[0]);d.style.setProperty('--c2',p[1]);d.open=!!open[g.id]||!!q;
+  d.innerHTML=`<summary><span class="ic">${g.i}</span><b>${esc(g.n)}</b><i>${l.length}</i></summary><div class="bd"></div>`;
+  d.ontoggle=()=>{if(!q)open[g.id]=d.open};
+  const bd=d.querySelector('.bd');
+  if(!l.length)bd.innerHTML='<p class="empty">Abhi kuch nahi hai</p>';
+  l.forEach(en=>bd.appendChild(card(en,g,p)));
+  const a=document.createElement('button');a.className='ad';a.textContent='+ Add (photo / video / notes)';
+  a.onclick=()=>openEd({id:Date.now(),title:'',notes:'',icon:'',media:[]},g);bd.appendChild(a);gl.appendChild(d)});
+ if(!q&&!FV){const ng=document.createElement('button');ng.className='ng';ng.textContent='+ Nayi category banayein';
+ ng.onclick=async()=>{const n=prompt('Category ka naam?');if(n&&n.trim()){S.g[cur].push({id:cur+Date.now(),n:n.trim(),i:'📌'});await put();render()}};gl.appendChild(ng)}}
+function openEd(en,g){
+ draft=en;dg=g;const d=$('#dlg');
+ d.innerHTML=`<h3>${g.i} ${esc(g.n)}</h3><input type="text" id="ti" placeholder="Naam (jaise: Bench Press, Oats)" value="${esc(en.title)}">
+ <textarea id="no" placeholder="Notes: sets, reps, timing, posture tips, diet...">${esc(en.notes)}</textarea>
+ <div class="pk">${['',...ICONS].map(x=>`<button data-i="${x}" class="${(en.icon||'')==x?'on':''}">${x||'Auto'}</button>`).join('')}</div>
+ <input type="file" id="fi" accept="image/*,video/*" multiple><div class="th" id="th"></div><p id="msg" style="color:#16a34a;font-weight:600;margin:4px 0"></p>
+ <div class="row"><button id="cx">Cancel</button><button class="pri" id="sv">Save</button></div>`;
+ d.querySelectorAll('.pk button').forEach(b=>b.onclick=()=>{draft.icon=b.dataset.i;d.querySelectorAll('.pk button').forEach(x=>x.classList.toggle('on',x==b))});
+ const th=()=>{const t=$('#th');t.innerHTML='';$('#msg').textContent=draft.media.length?('📎 '+draft.media.length+' file add hui. Ab Save dabayein, phir category kholkar dekhein.'):'';draft.media.forEach((x,i)=>{const w=document.createElement('div');w.appendChild(mel(x,1));const b=document.createElement('b');b.textContent='×';b.onclick=()=>{draft.media.splice(i,1);th()};w.appendChild(b);t.appendChild(w)})};
+ th();
+ $('#fi').onchange=async e=>{for(const f of e.target.files){const x=await proc(f);if(x)draft.media.push(x)}e.target.value='';th()};
+ $('#cx').onclick=()=>d.close();
+ $('#sv').onclick=async()=>{draft.title=$('#ti').value.trim()||'Untitled';draft.notes=$('#no').value;
+  const l=S.e[dg.id]=S.e[dg.id]||[],i=l.findIndex(x=>x.id==draft.id);i>=0?l[i]=draft:l.push(draft);
+  open[dg.id]=true;await put();d.close();render()};
+ d.showModal()}
+const D=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const TPL={'Chest':['Bench Press|4 sets x 10 reps','Incline Dumbbell Press|3 x 12','Push-ups|3 x 15'],'Back':['Lat Pulldown|3 x 12','Seated Row|3 x 12','Deadlift|4 x 6'],'Shoulders':['Overhead Press|4 x 10','Lateral Raise|3 x 15','Face Pull|3 x 15'],'Biceps':['Barbell Curl|3 x 12','Hammer Curl|3 x 12'],'Triceps':['Triceps Pushdown|3 x 12','Dips|3 x 10','Skull Crusher|3 x 10'],'Legs':['Squat|4 x 10','Leg Press|3 x 12','Lunges|3 x 12'],'Abs / Core':['Plank|3 x 45 sec','Crunches|3 x 20','Leg Raise|3 x 15'],'Cardio':['Treadmill Run|20 min','Cycling|20 min','Skipping Rope|5 x 1 min']};
+const TONES={Beep:[[880,.2]],Bell:[[1318,.4],[988,.6]],Alarm:[[880,.2],[660,.2],[880,.2],[660,.2],[880,.3]],Chime:[[523,.2],[659,.2],[784,.5]]};
+const V={};let TL=90,TE=0,TR=false,AC,lm='';
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const rr=()=>{const y=scrollY;render();scrollTo(0,y)};
+const dl=(n,t,ty)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:ty}));a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1500)};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
+function ring(n){
+ n=n||S.tone||'Beep';
+ try{if(n=='Custom'&&S.rt)new Audio(S.rt).play();else{AC=AC||new(window.AudioContext||webkitAudioContext)();AC.resume();let t=AC.currentTime;(TONES[n]||TONES.Beep).forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d+.05})}}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch(e){}}
+function notify(t,b){ring();toast(t+' '+b);try{if(window.Notification&&Notification.permission=='granted'&&navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:'icon-192.png',vibrate:[300,100,300]}))}catch(e){}}
+function tick(){
+ if(!S)return;
+ if(TR){const l=Math.ceil((TE-Date.now())/1000),e=$('#td');if(e)e.textContent=fmt(Math.max(l,0));if(l<=0){TR=false;notify('Rest khatam! ⏰','Agla set shuru karo 💪');if(cur=='timer')render()}}
+ const n=new Date(),hm=String(n.getHours()).padStart(2,0)+':'+String(n.getMinutes()).padStart(2,0);
+ if(hm!=lm){lm=hm;const r=S.rem;if(r&&r.on&&r.t==hm&&r.l!=n.toDateString()){r.l=n.toDateString();put();const p=(S.plan||{})[n.getDay()];notify('Workout time! 💪',p?'Aaj: '+p:'Gym chalo!')}}}
+setInterval(tick,400);
+function spark(v){if(v.length<2)return'';const mx=Math.max(...v),mn=Math.min(...v),r=mx-mn||1;return`<svg viewBox="0 0 200 50" class="sp"><polyline fill="none" stroke="#16a34a" stroke-width="3" points="${v.map((y,i)=>(i/(v.length-1)*196+2)+','+(46-(y-mn)/r*42)).join(' ')}"/></svg>`}
+async function tpl(){if(!confirm('Khali categories me sample exercises daalein?'))return;S.g.workouts.forEach(g=>{const t=TPL[g.n];if(t&&!(S.e[g.id]||[]).length)S.e[g.id]=t.map((x,i)=>({id:Date.now()+i+Math.random(),title:x.split('|')[0],notes:x.split('|')[1],icon:'',media:[]}))});await put();render()}
+V.today=m=>{
+ S.plan=S.plan||{};const t=new Date().getDay();
+ m.innerHTML=`<div class="tdy"><h3>📅 Aaj — ${D[t]}</h3><p>${esc(S.plan[t]||'Aaj ka plan set nahi hai. Neeche likhein.')}</p></div><h3>Haftawar plan</h3>`+[1,2,3,4,5,6,0].map(d=>`<label class="pl"><b>${D[d]}</b><input type="text" data-d="${d}" placeholder="jaise: Chest + Triceps" value="${esc(S.plan[d])}"></label>`).join('');
+ m.querySelectorAll('input').forEach(i=>i.onchange=async()=>{S.plan[i.dataset.d]=i.value;await put();render()})};
+V.tools=m=>{
+ S.lg=S.lg||[];S.bd=S.bd||[];const td=new Date().toDateString();
+ if(!S.dt||S.dt.d!=td)S.dt={d:td,w:0,items:[]};
+ const ex=[...new Set(S.lg.map(x=>x.ex))],tc=S.dt.items.reduce((a,x)=>a+x.c,0),tp=S.dt.items.reduce((a,x)=>a+x.p,0),
+ bar=(v,g)=>g?`<div class="bar"><i style="width:${Math.min(100,v/g*100)}%"></i></div>`:'',
+ lb=S.bd[S.bd.length-1],bmi=S.ht&&lb?(lb.kg/Math.pow(S.ht/100,2)).toFixed(1):'';
+ m.innerHTML=`<div class="box"><h3>🏋️ Weight tracker</h3><input id="lx" class="w" list="exl" placeholder="Exercise (jaise Bench Press)"><datalist id="exl">${ex.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><input id="lk" type="number" placeholder="Weight (kg)"><input id="lr" type="number" placeholder="Reps"><button data-a="la">+ Add</button>
+ ${ex.map(x=>{const r=S.lg.filter(y=>y.ex==x);return`<div style="margin-top:8px"><b>${esc(x)}</b>${spark(r.map(y=>y.kg))}${r.slice(-4).map(y=>`<div class="li"><span>${y.d} — ${y.kg} kg × ${y.r}</span><button data-a="dl" data-i="${y.id}">✕</button></div>`).join('')}</div>`}).join('')}</div>
+ <div class="box"><h3>⚖️ Body log</h3><input id="bk" type="number" placeholder="Body weight (kg)"><input id="bh" type="number" placeholder="Height (cm)" value="${S.ht||''}"><button data-a="ba">+ Save</button>${bmi?`<p><b>BMI: ${bmi}</b></p>`:''}${spark(S.bd.map(y=>y.kg))}${S.bd.slice(-4).map(y=>`<div class="li"><span>${y.d} — ${y.kg} kg</span><button data-a="bd" data-i="${y.id}">✕</button></div>`).join('')}</div>
+ <div class="box"><h3>🥗 Aaj ka diet</h3><p>💧 Paani: <b>${S.dt.w}</b> glass <button class="g" data-a="wm">−</button><button data-a="wp">+</button></p>
+ <input type="number" placeholder="Calorie goal" value="${S.gc||''}" data-g="gc"><input type="number" placeholder="Protein goal (g)" value="${S.gp||''}" data-g="gp">
+ <p>🔥 ${tc} kcal${S.gc?' / '+S.gc:''}</p>${bar(tc,S.gc)}<p>🥩 ${tp} g protein${S.gp?' / '+S.gp:''}</p>${bar(tp,S.gp)}
+ <input id="fn" class="w" placeholder="Khana (jaise 2 roti + dal)"><input id="fc" type="number" placeholder="Calories"><input id="fp" type="number" placeholder="Protein (g)"><button data-a="fa">+ Add</button>
+ ${S.dt.items.map((y,i)=>`<div class="li"><span>${esc(y.n)} — ${y.c} kcal, ${y.p} g</span><button data-a="fd" data-i="${i}">✕</button></div>`).join('')}</div>`;
+ m.onchange=async e=>{if(e.target.dataset.g){S[e.target.dataset.g]=+e.target.value||0;await put();rr()}};
+ m.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=b.dataset.i,v=id=>$('#'+id).value.trim(),d=new Date().toLocaleDateString();
+  if(a=='la'){const x=v('lx'),k=+v('lk');if(!x||!k)return alert('Exercise aur weight likhein');S.lg.push({id:Date.now(),ex:x,kg:k,r:+v('lr')||0,d})}
+  if(a=='dl')S.lg=S.lg.filter(y=>y.id!=i);
+  if(a=='ba'){const k=+v('bk');if(+v('bh'))S.ht=+v('bh');if(k)S.bd.push({id:Date.now(),kg:k,d})}
+  if(a=='bd')S.bd=S.bd.filter(y=>y.id!=i);
+  if(a=='wp')S.dt.w++;
+  if(a=='wm')S.dt.w=Math.max(0,S.dt.w-1);
+  if(a=='fa'){const n=v('fn');if(!n)return;S.dt.items.push({n,c:+v('fc')||0,p:+v('fp')||0})}
+  if(a=='fd')S.dt.items.splice(+i,1);
+  await put();rr()}};
+V.timer=m=>{
+ m.innerHTML=`<div class="box"><div id="td">${fmt(TR?Math.max(0,Math.ceil((TE-Date.now())/1000)):TL)}</div><div class="chips" style="justify-content:center">${[30,45,60,90,120,180].map(s=>`<button data-s="${s}">${s}s</button>`).join('')}<button id="tc">✏️ Custom</button></div><div style="text-align:center"><button id="ts">${TR?'⏸ Stop':'▶ Start'}</button><button class="g" id="tr">↺ Reset</button></div><p class="empty">Time khatam hone par ringtone + alert aayega.</p></div>`;
+ m.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{TL=+b.dataset.s;TR=false;V.timer(m)});
+ $('#tc').onclick=()=>{const s=+prompt('Kitne seconds?',TL);if(s>0){TL=s;TR=false;V.timer(m)}};
+ $('#ts').onclick=()=>{try{AC=AC||new(window.AudioContext||webkitAudioContext)();AC.resume()}catch(e){}if(TR)TR=false;else{TR=true;TE=Date.now()+TL*1000}V.timer(m)};
+ $('#tr').onclick=()=>{TR=false;V.timer(m)}};
+V.more=m=>{
+ const r=S.rem||{on:false,t:'06:00'};
+ m.innerHTML=`<div class="box"><h3>🎨 Theme</h3><select id="th2" class="w"><option value="">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+ <div class="box"><h3>🔔 Ringtone aur Alert</h3><select id="rt" class="w">${[...Object.keys(TONES),'Custom'].map(x=>`<option ${x==(S.tone||'Beep')?'selected':''}>${x}</option>`).join('')}</select><button id="rp">🔊 Test</button><button class="g" id="rn">🔔 Notification allow</button>
+ <p style="color:var(--mu);font-size:14px">Apni ringtone (chhoti audio file):</p><input id="rf" type="file" accept="audio/*" class="w">
+ <h3>⏰ Roz workout reminder</h3><input id="rtm" type="time" value="${r.t}"><label><input id="ron" type="checkbox" ${r.on?'checked':''} style="width:auto"> On</label>
+ <p style="color:var(--mu);font-size:14px">Reminder tabhi bajega jab FitFree Chrome me khula ho.</p></div>
+ <div class="box"><h3>💾 Backup</h3><button id="bx">Backup file banayein</button><button class="g" id="bi">Restore karein</button><input id="bf" type="file" accept=".json" hidden></div>`;
+ $('#th2').value=S.theme||'';
+ $('#th2').onchange=async e=>{S.theme=e.target.value;await put();render()};
+ $('#rt').onchange=async e=>{S.tone=e.target.value;await put();ring()};
+ $('#rp').onclick=()=>ring();
+ $('#rn').onclick=async()=>{try{const p=await Notification.requestPermission();alert(p=='granted'?'Notification allow ho gaya ✅':'Allow nahi hua. Chrome ki site settings me allow karein.')}catch(e){alert('Is browser me notification support nahi hai. Ringtone aur in-app alert chalega.')}};
+ $('#rf').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>3e6)return alert('File 3 MB se chhoti rakhein');S.rt=await rd(f);S.tone='Custom';await put();render()};
+ const sv=async()=>{S.rem={on:$('#ron').checked,t:$('#rtm').value||'06:00',l:''};await put();toast('Reminder save ho gaya')};
+ $('#rtm').onchange=sv;$('#ron').onchange=sv;
+ $('#bx').onclick=()=>dl('FitFree-backup.json',JSON.stringify(S),'application/json');
+ $('#bi').onclick=()=>$('#bf').click();
+ $('#bf').onchange=async e=>{try{const o=JSON.parse(await e.target.files[0].text());if(!o.e||!o.g)throw 0;S=o;await put();render();toast('Restore ho gaya ✅')}catch(x){alert('Ye sahi backup file nahi hai')}}};
+async function share(){
+ try{
+ S.stamp=Date.now();await put();const T=Object.assign({},S);['lg','bd','dt','ht','gc','gp','rem','rt','theme','tone'].forEach(k=>delete T[k]);
+ const c=document.documentElement.cloneNode(true);
+ c.querySelector('#root').innerHTML='';
+ c.querySelector('#seed').textContent=JSON.stringify(T).replace(/</g,'\\u003c');
+ const b=new Blob(['<!DOCTYPE html>'+c.outerHTML],{type:'text/html'}),f=new File([b],'FitFree.html',{type:'text/html'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'FitFree'});return}}catch(e){if(e.name=='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='FitFree.html';document.body.appendChild(a);a.click();
+ setTimeout(()=>a.remove(),1500);
+ alert('FitFree.html file download ho gayi (Downloads folder me). Ab usse WhatsApp / Drive se bhej dein.\n\nAgar download nahi hua, to FitFree.html ko Chrome me kholkar dobara Share dabayein.');
+ }catch(e){alert('Share nahi ho paya: '+e.message)}}
+(async()=>{
+ let seed=null;try{seed=JSON.parse($('#seed').textContent)}catch(e){}
+ const l=await get();
+ if(seed&&(!l||l.stamp!==seed.stamp)){S=seed;if(l)['lg','bd','dt','ht','gc','gp','rem','rt','theme','tone'].forEach(k=>{if(l[k]!==undefined)S[k]=l[k]})}else S=l||{stamp:0,e:{}};
+ S.e=S.e||{};
+ if(!S.g){S.g={};SEC.filter(s=>G[s[0]]).forEach(s=>{S.g[s[0]]=G[s[0]].map((x,i)=>({id:s[0]+i,n:x[0],i:x[1]}));if(Array.isArray(S.e[s[0]])){S.e[s[0]+'0']=S.e[s[0]];delete S.e[s[0]]}})}
+ await put();render();try{if(location.protocol.startsWith('http')){navigator.serviceWorker&&navigator.serviceWorker.register('sw.js');navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}}catch(e){}})();
+</script></body></html>
