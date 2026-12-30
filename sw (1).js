@@ -1,0 +1,1 @@
+self.addEventListener("install",e=>e.waitUntil(caches.open("ff7").then(c=>c.addAll(["./","manifest.json","icon-192.png"]))));self.addEventListener("fetch",e=>e.respondWith(fetch(e.request).then(r=>{const c=r.clone();if(e.request.method=="GET"&&r.ok)caches.open("ff7").then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request))))

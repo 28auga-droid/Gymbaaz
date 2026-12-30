@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fitfree</title><link rel="manifest" href="manifest.json"><style>
+:root{--bg:#f5f6fb;--card:#fff;--tx:#111827;--mu:#6b7280;--ac:#4f46e5;--tint:#e8e9fd}
+.dark{--bg:#000;--card:#14161f;--tx:#eef0f7;--mu:#9ca3af;--ac:#818cf8;--tint:#20223d;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif}
+main{max-width:600px;margin:auto;padding:16px 14px 90px}h1,h2,h3{margin:0 0 8px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px #4f46e518}
+.hero{background:linear-gradient(135deg,#4f46e5,#7c6ff0);color:#fff;display:flex;gap:16px;align-items:center}
+.ring{width:92px;height:92px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#fff var(--p),#fff4 0)}.ring b{background:#4f46e5;width:70px;height:70px;border-radius:50%;display:grid;place-items:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0 0 2px}.big{font-size:24px;font-weight:800}.mu{color:var(--mu);font-size:13px}
+button,.file{border:0;border-radius:12px;padding:10px 14px;background:var(--tint);color:var(--ac);font:600 14px system-ui;cursor:pointer;display:inline-block;margin:3px 2px}.pri{background:var(--ac);color:#fff}
+input,textarea,select{width:100%;padding:11px;margin:4px 0;border-radius:12px;border:1px solid var(--tint);background:var(--card);color:var(--tx);font:inherit}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac);vertical-align:middle;margin-right:8px}
+summary{font-weight:700;cursor:pointer}img,video{width:100%;border-radius:12px;margin-top:6px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);box-shadow:0 -4px 16px #0001;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--mu);margin:4px;padding:8px 0;font-size:12px}nav button.on{background:var(--tint);color:var(--ac)}
+.card{animation:in .25s}@keyframes in{from{opacity:.4}}@media(prefers-reduced-motion){*{animation:none!important}}button:active{transform:scale(.95)}
+h1{font-size:28px;letter-spacing:-.5px}
+.card{border-radius:24px;box-shadow:0 10px 28px #1e1b4b14}
+.hero{background:linear-gradient(135deg,var(--ac),#1e1b4b);padding:22px 18px}
+.grid .card:first-child{background:linear-gradient(160deg,#dff1ff,var(--card))}.grid .card:last-child{background:linear-gradient(160deg,var(--tint),var(--card))}
+.dark .grid .card{background:var(--card)}
+.pri{background:linear-gradient(135deg,var(--ac),#7c3aed);box-shadow:0 6px 16px #4f46e545}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.tiles button{margin:0;padding:12px 2px;background:var(--card);color:var(--tx);border-radius:20px;font-size:12px;box-shadow:0 6px 18px #1e1b4b14}.tiles span{display:block;font-size:26px}
+nav{left:10px;right:10px;bottom:10px;border-radius:28px;max-width:580px;margin:auto}
+nav button{border-radius:20px;font-size:11px}nav button span{display:block;font-size:19px}nav button.on{background:var(--ac);color:#fff}
+main{padding-bottom:110px}
+</style></head><body><main></main><nav></nav><script id="data" type="application/json"></script><script>
+const SRC='<!DOCTYPE html>'+document.documentElement.outerHTML;
+const PARTS=["Chest","Back","Shoulders","Biceps","Triceps","Forearms","Abs / Core","Legs (Quads & Hamstrings)","Glutes","Calves","Cardio","Full Body"];
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],MEALS=["Breakfast","Pre-workout","Post-workout","Lunch","Snack","Dinner"];
+let db,E=[],M={},RO=false,tab="Home",q="",flt="All",left=60,iv=null,S={};
+try{S=JSON.parse(localStorage.getItem("ff_set"))||{}}catch(e){}
+const $=s=>document.querySelector(s),esc=t=>String(t??"").replace(/[&<>"]/g,c=>"&#"+c.charCodeAt()+";");
+const today=()=>new Date().toLocaleDateString("en-CA");
+const rq=r=>new Promise((a,b)=>{r.onsuccess=()=>a(r.result);r.onerror=()=>b(r.error)});
+const store=m=>db.transaction("e",m).objectStore("e");
+async function put(o){if(RO||o.shared)return;if(o.id=="__meta"){const d={...o.data};for(const k in SH)if(JSON.stringify(d[k])==JSON.stringify(SH[k]))delete d[k];o={id:o.id,data:d}}try{await rq(store("readwrite").put(o))}catch(e){alert("Save nahi hua: storage full ya blocked hai. Backup lo.")}}
+const saveM=()=>put({id:"__meta",data:M});
+const d2u=b=>new Promise(a=>{const f=new FileReader;f.onload=()=>a(f.result);f.readAsDataURL(b)});
+const src=m=>typeof m=="string"?m:(m.u||=URL.createObjectURL(m));
+const btn=(a,t,v="",c="")=>`<button class="${c}" data-a="${a}" data-v="${esc(v)}">${t}</button>`;
+function card(e){return `<div class="card"><h3>${esc(e.name)}</h3><div class="mu">${esc(e.part)} ${e.sets?"· "+esc(e.sets):""}</div><p>${esc(e.notes)}</p>${(e.videos||[]).map(v=>`<video controls preload="metadata" src="${src(v)}"></video>`).join("")}${(e.photos||[]).map(p=>`<img src="${src(p)}">`).join("")}${RO||e.shared?"":btn("fav",e.fav?"★ Favourite":"☆ Favourite",e.id)+btn("edit","Edit",e.id)+btn("del","Delete",e.id)}</div>`}
+function list(){return PARTS.map(p=>{const l=E.filter(e=>e.part==p&&(e.name+e.notes+e.equip+e.level).toLowerCase().includes(q)&&(flt=="All"||flt=="Favourites"&&e.fav||flt=="Videos"&&e.videos?.length||flt=="Photos"&&e.photos?.length));return `<details class="card" ${q&&l.length?"open":""}><summary>${p} (${l.length})</summary>${l.map(card).join("")||'<p class="mu">Abhi koi exercise nahi. Upar se add karo.</p>'}</details>`}).join("")}
+const V={
+Home(){const d=new Date,w=M.water?.[today()]||0,goal=M.goal||3000,done=M.done||{},wk=[...Array(7)].filter((_,i)=>done[new Date(Date.now()-i*864e5).toLocaleDateString("en-CA")]).length,kg=(M.weights||[]).at(-1);
+return `<h1>Fitfree</h1><div class="mu">Train Smart. Eat Right. Stay Fit.</div><div class="card hero"><div class="ring" style="--p:${wk/7*100}%"><b>${wk}/7</b></div><div><div>${d.toDateString()}</div><h2>${esc(M.plan?.[d.getDay()]||"Plan set karo")}</h2>${done[today()]?"Aaj ka workout done ✓":""}</div></div>
+<div class="grid"><div class="card">Paani<div class="big">${w} ml</div><div class="mu">Target ${goal}</div>${btn("water","+250",250)}${btn("water","+500",500)}${btn("water","−250",-250)}</div><div class="card">Weight<div class="big">${kg?W(kg.kg)+" "+un():"–"}</div><div class="mu">Target ${M.target?W(M.target)+" "+un():"–"}</div>${btn("weight","Add weight")}${btn("target","Set target")}</div></div>
+<div class="card">${btn("done",done[today()]?"Undo done":"Mark workout done","","pri")}${btn("tab","Timer","Timer")}${btn("tab","Diet","Diet")}<p class="mu">Total workouts: ${Object.keys(done).length}</p></div>`},
+Workout(){return `<h2>Exercise library</h2>${RO?"":btn("new","+ Add exercise","","pri")}<div id="form"></div><input id="q" placeholder="Search exercise ya notes" value="${esc(q)}">${["All","Videos","Photos","Favourites"].map(f=>btn("flt",f,f,flt==f?"pri":"")).join("")}<div id="list">${list()}</div>`},
+Planner(){return `<h2>Weekly plan</h2>${[1,2,3,4,5,6,0].map(i=>`<div class="card">${DAYS[i]}<input data-plan="${i}" ${RO?"disabled":""} placeholder="e.g. Chest + Triceps ya Rest" value="${esc(M.plan?.[i])}"></div>`).join("")}`},
+Diet(){return `<h2>Diet</h2>${MEALS.map(m=>`<div class="card">${m}<textarea data-diet="${m}" ${RO?"disabled":""}>${esc(M.diet?.[m])}</textarea></div>`).join("")}`},
+Timer(){return `<h2>Rest timer</h2><div class="card" style="text-align:center"><div id="t" style="font-size:64px">${left}s</div>${[30,60,90,120,180].map(n=>btn("set",n+"s",n)).join("")}<br>${btn("go",iv?"Pause":"Start","","pri")}</div>`},
+Progress(){const w=(M.weights||[]).slice(-14),max=Math.max(1,...w.map(x=>x.kg));return `<h2>Progress</h2><div class="card">Weight history${w.map(x=>`<div class="mu">${x.d}: ${W(x.kg)} ${un()}<div style="height:8px;border-radius:8px;background:var(--ac);width:${x.kg/max*100}%"></div></div>`).join("")||'<p class="mu">Home se weight add karo.</p>'}</div><div class="card">Workout days<p class="mu">${Object.keys(M.done||{}).sort().reverse().join(", ")||"Abhi koi nahi."}</p></div>`},
+Profile(){const pre=M.pre||["Paani piyo","5-10 min light cardio warm-up","Dynamic stretching / joint mobility","Pehla set halke weight se"];let t={};try{t=JSON.parse(localStorage.getItem("ff_tick"))||{}}catch(e){}
+return `<h2>Profile</h2><div class="card"><h3>Pre-workout</h3>${pre.map((p,i)=>`<div><label><input type="checkbox" data-tick="${esc(p)}" ${t["pre:"+p]?"checked":""}>${esc(p)}</label>${RO?"":btn("predel","×",i)}</div>`).join("")}${RO?"":btn("preadd","+ Add step")}</div><div class="card">${btn("dark",S.dark?"Light mode":"Dark mode")}${btn("tab","Timer","Timer")}${btn("tab","Diet","Diet")}</div>${RO?"":`<div class="card"><h3>Backup</h3>${btn("backup","Download backup","","pri")}<label class="file">Restore backup<input id="imp" type="file" accept=".json,.html" hidden></label>${btn("share","Share app (view only)")}</div>`}`}};
+function show(){document.body.className=S.dark?"dark":"";$("main").innerHTML=(RO?'<p class="mu">Shared view: sirf dekhne ke liye.</p>':db?"":'<p class="card">Storage band hai: data save nahi hoga. File ko Chrome me kholo.</p>')+V[tab]();$("nav").innerHTML=["Home","Workout","Planner","Progress","Profile"].map((t,i)=>`<button class="${tab==t?"on":""}" data-a="tab" data-v="${t}"><span>${["🏠","🏋️","🗓️","📈","👤"][i]}</span>${t}</button>`).join("")}
+function form(e={}){$("#form").innerHTML=`<form class="card" data-id="${esc(e.id)}"><input name="name" required placeholder="Exercise ka naam" value="${esc(e.name)}"><select name="part">${PARTS.map(p=>`<option ${p==e.part?"selected":""}>${p}</option>`).join("")}</select><input name="sets" placeholder="Sets x reps, e.g. 3 x 12" value="${esc(e.sets)}"><input name="equip" placeholder="Equipment, e.g. dumbbell" value="${esc(e.equip)}"><input name="level" placeholder="Level: Beginner / Intermediate / Advanced" value="${esc(e.level)}"><textarea name="notes" placeholder="Notes, posture">${esc(e.notes)}</textarea>Videos<input type="file" name="videos" accept="video/*" multiple>Photos<input type="file" name="photos" accept="image/*" multiple><button class="pri">Save</button></form>`;$("#form").scrollIntoView()}
+function download(text,name){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click()}
+async function pack(share){const meta=share?{plan:M.plan,diet:M.diet,pre:M.pre}:M;const out=[];for(const e of E){if(e.shared&&!share)continue;const o={...e};delete o.shared;for(const k of["videos","photos"])o[k]=await Promise.all((e[k]||[]).map(m=>typeof m=="string"?m:d2u(m)));out.push(o)}return JSON.stringify({entries:out,meta}).replace(/</g,"\\u003c")}
+document.onclick=async ev=>{const b=ev.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v,e=E.find(x=>x.id==v);
+if(a=="tab")tab=v;if(a=="flt")flt=v;if(a=="new")return form();if(a=="edit")return form(e);
+if(a=="fav"){e.fav=!e.fav;await put(e)}
+if(a=="del"){if(!confirm("Delete karna pakka?"))return;await rq(store("readwrite").delete(e.id));E=E.filter(x=>x!=e)}
+if(a=="water"){(M.water||={})[today()]=Math.max(0,(M.water[today()]||0)+ +v);saveM()}
+if(a=="weight"){const kg=parseFloat(prompt("Weight ("+un()+")"))/KG();if(kg>0){M.weights=(M.weights||[]).filter(x=>x.d!=today()).concat({d:today(),kg});saveM()}}
+if(a=="target"){const t=prompt("Target weight ("+un()+")",M.target?W(M.target):"");if(t!==null){M.target=t/KG()||"";saveM()}}
+if(a=="done"){M.done||={};M.done[today()]?delete M.done[today()]:M.done[today()]=1;saveM()}
+if(a=="set"){clearInterval(iv);iv=null;left=+v}
+if(a=="go"){if(iv){clearInterval(iv);iv=null}else{if(!left)left=60;const end=Date.now()+left*1000;iv=setInterval(()=>{left=Math.max(0,Math.ceil((end-Date.now())/1000));if($("#t"))$("#t").textContent=left+"s";if(!left){clearInterval(iv);iv=null;navigator.vibrate?.([300,150,300]);if(tab=="Timer")show()}},250)}}
+if(a=="dark"){S.dark=!S.dark;try{localStorage.setItem("ff_set",JSON.stringify(S))}catch(x){}}
+if(a=="preadd"||a=="predel"){const p=M.pre||[..."Paani piyo|5-10 min light cardio warm-up|Dynamic stretching / joint mobility|Pehla set halke weight se".split("|")];if(a=="predel")p.splice(+v,1);else{const n=prompt("Naya step");if(!n)return;p.push(n)}M.pre=p;saveM()}
+if(a=="backup")return download(await pack(),"Fitfree-backup-"+today()+".json");
+if(a=="share"){const j=await pack(true);return download(SRC.replace(/(<script id="data" type="application\/json">)(<\/script>)/,(_,x,y)=>x+j+y),"Fitfree-share.html")}
+show()};
+document.oninput=ev=>{const t=ev.target;if(t.id=="q"){q=t.value.toLowerCase();$("#list").innerHTML=list()}if(t.dataset.plan){(M.plan||={})[t.dataset.plan]=t.value;saveM()}if(t.dataset.diet){(M.diet||={})[t.dataset.diet]=t.value;saveM()}};
+document.onchange=async ev=>{const t=ev.target;
+if(t.dataset.tick){let k={};try{k=JSON.parse(localStorage.getItem("ff_tick"))||{};k["pre:"+t.dataset.tick]=t.checked;localStorage.setItem("ff_tick",JSON.stringify(k))}catch(x){}}
+if(t.id=="imp"&&t.files[0]){try{let x=await t.files[0].text();if(x[0]=="<")x=new DOMParser().parseFromString(x,"text/html").getElementById("data").textContent;const d=JSON.parse(x);if(!Array.isArray(d.entries))throw 0;if(!confirm("Backup merge karein? Purana data rahega."))return;for(const e of d.entries){if(E.some(x=>x.id==e.id))continue;for(const k of["videos","photos"])e[k]=await Promise.all((e[k]||[]).map(async u=>(await fetch(u)).blob()));await put(e);E.push(e)}const o=d.meta||{};for(const k of["water","done","plan","diet","food","me","dayx"])M[k]={...o[k],...M[k]};const h=[...(o.history||[]),...(M.history||[])];for(const k of["weights","measure","pics","foods"])if(o[k]||M[k])M[k]=[...new Map([...(o[k]||[]),...(M[k]||[])].map(x=>[JSON.stringify(x),x])).values()];M={...o,...M};M.history=[...new Map(h.map(x=>[JSON.stringify(x),x])).values()];await saveM();alert("Restore ho gaya");show()}catch(x){alert("Ye sahi backup file nahi hai.")}}};
+document.onsubmit=async ev=>{ev.preventDefault();const f=ev.target,old=E.find(x=>x.id==f.dataset.id),o={...(old||{id:Date.now()+"",ts:Date.now(),fav:false,videos:[],photos:[]})};for(const k of["name","part","sets","notes","equip","level"])o[k]=f.elements[k].value.trim();try{for(const k of["videos","photos"])o[k]=[...(o[k]||[]),...await Promise.all([...f.elements[k].files].map(async x=>new Blob([await x.arrayBuffer()],{type:x.type})))]}catch(x){return alert("File copy nahi hui. Chhoti file try karo.")}await put(o);old?E[E.indexOf(old)]=o:E.push(o);show()};
+let muscle="",sum="";
+const G="Legs (Quads & Hamstrings)";
+const sh=(p,l,x,y,w,h)=>`<rect data-w="m" data-v="${p}" x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${muscle==p?"var(--ac)":"var(--tint)"}" stroke="var(--ac)"><title>${l}</title></rect>`;
+const two=(p,x,y,w,h)=>sh(p,p,x,y,w,h)+sh(p,p,100-x-w,y,w,h);
+const head='<circle cx="50" cy="14" r="11" fill="var(--tint)"/>';
+const front=head+two("Shoulders",17,29,15,14)+two("Chest",33,31,16,20)+two("Biceps",15,45,13,24)+two("Forearms",10,71,12,30)+sh("Abs / Core","Abs",35,53,30,39)+two(G,31,95,18,55)+two("Calves",33,153,14,40);
+const back=head+two("Shoulders",17,29,15,14)+sh("Back","Traps",35,28,30,15)+two("Back",33,45,16,27)+sh("Back","Lower back",37,74,26,17)+two("Triceps",15,45,13,24)+two("Forearms",10,71,12,30)+two("Glutes",32,93,17,23)+two(G,31,118,18,35)+two("Calves",33,156,14,38);
+function session(){const s=M.session,ex=E.filter(e=>e.part==s.part),e=ex[s.i],n=s.log.filter(x=>x.name==e?.name);
+if(!e)return `<div class="card">Exercise nahi mili. ${wb("stop","Band karo")}</div>`;
+return `<h2>${esc(s.part)} workout</h2><div class="card"><div class="mu">Exercise ${s.i+1}/${ex.length}</div><h3>${esc(e.name)}</h3><p class="mu">${esc(e.sets)} ${esc(e.notes)}</p>${e.photos?.[0]?`<img src="${src(e.photos[0])}">`:""}${n.map((x,i)=>`<div>Set ${i+1}: ${W(x.kg)} ${un()} × ${x.reps} ✓</div>`).join("")}<input id="kg" type="number" inputmode="decimal" placeholder="Weight (${un()})" value="${n.length?W(n.at(-1).kg):""}"><input id="rp" type="number" inputmode="numeric" placeholder="Reps">${wb("set","Set complete","","pri")}<p>Rest: <b id="t">${iv?left+"s":"–"}</b></p>${s.i<ex.length-1?wb("next","Next exercise"):""}${wb("finish","Finish workout")}${wb("stop","Cancel")}</div>`}
+const wb=(a,t,v="",c="")=>`<button class="${c}" data-w="${a}" data-v="${esc(v)}">${t}</button>`;
+const lib=V.Workout;
+V.Workout=()=>{if(M.session&&!RO)return session();
+const plan=(M.plan?.[new Date().getDay()]||"").toLowerCase();
+const start=RO?"":`<div class="card"><h3>Start workout</h3><select id="wp">${PARTS.map(p=>`<option ${plan.includes(p.split(" ")[0].toLowerCase())?"selected":""}>${p}</option>`).join("")}</select>${wb("start","Start","","pri")}</div>`;
+const map=`<details class="card" data-map ${muscle?"open":""}><summary>Muscle map (muscle dabao)</summary><div class="grid">${[["Front",front],["Back",back]].map(x=>`<div style="text-align:center">${x[0]}<svg viewBox="0 0 100 200" width="100%">${x[1]}</svg></div>`).join("")}</div>${muscle?`<h3>${muscle}</h3>`+(E.filter(e=>e.part==muscle).map(card).join("")||'<p class="mu">Is muscle ki koi exercise add nahi hai.</p>'):""}</details>`;
+return (sum?`<div class="card">🎉 ${sum}</div>`:"")+start+map+lib()};
+const hist=V.Progress;
+V.Progress=()=>hist()+`<div class="card"><h3>Workout history</h3>${(M.history||[]).slice().reverse().map(h=>`<details><summary>${h.d} · ${esc(h.part)} · ${h.min} min</summary>${h.log.map(x=>`<div class="mu">${esc(x.name)}: ${W(x.kg)} ${un()} × ${x.reps}</div>`).join("")}</details>`).join("")||'<p class="mu">Abhi koi workout save nahi.</p>'}</div>`;
+function rest(){clearInterval(iv);const end=Date.now()+60000;left=60;iv=setInterval(()=>{left=Math.max(0,Math.ceil((end-Date.now())/1000));if($("#t"))$("#t").textContent=left+"s";if(!left){clearInterval(iv);iv=null;navigator.vibrate?.([300,150,300])}},250)}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-w]");if(!b)return;const a=b.dataset.w,s=M.session;
+if(a=="m"){muscle=b.dataset.v;return show()}
+if(a=="start"){const part=$("#wp").value;if(!E.some(e=>e.part==part))return alert("Pehle is body part me exercise add karo.");sum="";M.session={part,i:0,log:[],t:Date.now()}}
+if(a=="set"){const reps=+$("#rp").value,kg=(+$("#kg").value||0)/KG();if(!(reps>0))return alert("Reps likho.");s.log.push({name:E.filter(e=>e.part==s.part)[s.i].name,kg,reps});rest()}
+if(a=="next")s.i++;
+if(a=="stop"){if(!confirm("Workout cancel karein? Sets save nahi honge."))return;delete M.session;clearInterval(iv);iv=null}
+if(a=="finish"){if(!s.log.length)return alert("Kam se kam ek set complete karo.");const min=Math.round((Date.now()-s.t)/60000);(M.history||=[]).push({d:today(),part:s.part,min,log:s.log});(M.done||={})[today()]=1;sum=`Workout done: ${s.log.length} sets, ${s.log.reduce((n,x)=>n+x.reps,0)} reps, ${min} min`;delete M.session;clearInterval(iv);iv=null}
+saveM();show()});
+const FOODS=[["Roti (1)",100,3,18,2],["Rice, pakka (1 katori)",180,4,40,0],["Dal (1 katori)",150,9,20,4],["Paneer (100 g)",290,18,4,22],["Milk (250 ml)",160,8,12,8],["Curd (1 katori)",100,5,7,5],["Soya chunks, sukhe (50 g)",170,26,16,0],["Banana (1)",100,1,25,0],["Chana, pakka (1 katori)",210,11,34,3],["Oats (50 g)",190,7,33,4],["Peanuts (30 g)",170,8,5,14]];
+const card2=(t,h)=>`<div class="card"><h3>${t}</h3>${h}</div>`,x=(a,t,v="",c="")=>`<button class="${c}" data-x="${a}" data-v="${esc(v)}">${t}</button>`;
+const inp=(id,p,v="",t="number")=>`<input id="${id}" type="${t}" placeholder="${p}" value="${esc(v)}">`;
+const ask=l=>{const v=prompt(l);return v===null?null:+v||0};
+let sw=0,swi=null,iv2=null,hint="";
+const d0=V.Diet;V.Diet=()=>{if(RO)return d0();const f=M.food?.[today()]||[],g=M.goals||{},all=FOODS.concat(M.foods||[]);
+const tot=[1,2,3,4].map(i=>Math.round(f.reduce((n,a)=>n+a[i],0)));
+return d0()+card2("Aaj ka nutrition",["Calories","Protein g","Carbs g","Fat g"].map((n,i)=>`<div>${n}: <b>${tot[i]}</b> ${g[i]?"/ "+g[i]:""}</div>`).join("")+`<progress max="${g[1]||100}" value="${tot[1]}" style="width:100%"></progress>`+x("goals","Targets set karo")+`<select id="fd">${all.map((a,i)=>`<option value="${i}">${esc(a[0])}</option>`).join("")}</select>`+x("eat","Add","","pri")+x("food","+ Custom food")+f.map((a,i)=>`<div>${esc(a[0])} ${x("uneat","×",i)}</div>`).join("")+'<p class="mu">Values andaazan hain.</p>')};
+const p0=V.Progress;V.Progress=()=>{const me=M.me||{},kg=(M.weights||[]).at(-1)?.kg,h=+me.height/100,m=M.measure||[],hs=M.history||[];
+const best={};hs.forEach(s=>s.log.forEach(l=>{const b=best[l.name]||={kg:0,reps:0};b.kg=Math.max(b.kg,l.kg);b.reps=Math.max(b.reps,l.reps)}));
+let run=0,max=0,prev=0;Object.keys(M.done||{}).sort().forEach(d=>{const t=Date.parse(d);run=t-prev==864e5?run+1:1;prev=t;max=Math.max(max,run)});
+const n=Object.keys(M.done||{}).length,dt=new Date,days=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate(),ym=today().slice(0,8);
+return p0()+card2("Is mahine",`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">${[...Array(days)].map((_,i)=>`<span style="border-radius:8px;background:${M.done?.[ym+String(i+1).padStart(2,"0")]?"var(--ac)":"var(--tint)"}">${i+1}</span>`).join("")}</div>`)+card2("BMI aur measurements",(h&&kg?`<div class="big">BMI ${(kg/h/h).toFixed(1)}</div>`:'<p class="mu">Profile me height aur Home par weight daalo.</p>')+["Chest","Waist","Arms","Thigh","Shoulder"].map(k=>inp("m"+k,k+" (cm)")).join("")+inp("mn","Notes","","text")+x("measure","Save","","pri")+m.slice().reverse().map(r=>`<div class="mu">${r.d}: ${esc(r.t)}</div>`).join(""))+card2("Records aur badges",`<p>Longest streak: ${max} din</p>`+Object.entries(best).map(([k,b])=>`<div>${esc(k)}: ${W(b.kg)} ${un()}, ${b.reps} reps</div>`).join("")+[[n>=1,"First Workout"],[max>=7,"7-Day Streak"],[max>=30,"30-Day Streak"],[n>=50,"50 Workouts"],[n>=100,"100 Workouts"],[hs.length>1,"Regular"]].map(b=>`<p>${b[0]?"🏅":"🔒"} ${b[1]}</p>`).join(""))+card2("Progress photos",`<label class="file">Photo add karo<input id="pic" type="file" accept="image/*" hidden></label><div class="grid">${(M.pics||[]).map((p,i)=>`<div><img src="${p.u}"><div class="mu">${p.d}</div>${x("unpic","Delete",i)}</div>`).join("")}</div>`)};
+const t0=V.Timer;V.Timer=()=>t0()+card2("Stopwatch",`<div class="big" id="sw">${sw}s</div>`+x("sw",swi?"Pause":"Start")+x("swr","Reset"))+card2("Interval (Tabata / HIIT)",inp("iw","Work sec",20)+inp("ir","Rest sec",10)+inp("in","Rounds",8)+x("int","Start","","pri")+x("intx","Stop")+'<div class="big" id="it"></div>');
+const pr0=V.Profile;V.Profile=()=>{const me=M.me||{},sel=(k,a)=>`<select data-me="${k}"><option value="">${k}</option>${a.map(o=>`<option ${me[k]==o?"selected":""}>${o}</option>`).join("")}</select>`;
+if(RO)return pr0();
+return pr0()+card2("Meri details",["name","age","height"].map(k=>`<input data-me="${k}" placeholder="${k=="height"?"height (cm)":k}" value="${esc(me[k])}">`).join("")+sel("goal",["Muscle Building","Weight Gain","Fat Loss","Strength","General Fitness"])+sel("level",["Beginner","Intermediate","Advanced"])+sel("diet",["Vegetarian","Eggetarian","Non-veg"]))+card2("Theme colour",[["#4f46e5","Indigo"],["#0f766e","Teal"],["#2563eb","Blue"]].map(c=>x("color",c[1],c[0])).join(""))+card2("Fitness coach (offline tips, AI nahi)",["Aaj kya train karu?","Sahi form","Recovery","Veg protein"].map((t,i)=>x("tip",t,i)).join("")+`<p>${esc(hint)}</p>`)+card2("Daily reminder",inp("rem","",S.rem||"","time")+'<p class="mu">Sirf tab chalega jab app khuli ho.</p>'+x("rem","Set","","pri"))+card2("Data",x("reset","Sab data reset karo"))};
+function paint(){const s=document.documentElement.style;S.color?(s.setProperty("--ac",S.color),s.setProperty("--tint",S.color+"22")):0}
+if(S.color=='#ff3f6c')delete S.color;const keep=()=>{try{localStorage.setItem("ff_set",JSON.stringify(S))}catch(e){}paint()};paint();
+document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-x]");if(!b)return;const a=b.dataset.x,v=b.dataset.v;
+if(a=="sw"){if(swi){clearInterval(swi);swi=null}else swi=setInterval(()=>{sw++;if($("#sw"))$("#sw").textContent=sw+"s"},1000)}
+if(a=="swr"){clearInterval(swi);swi=null;sw=0}
+if(a=="intx"){clearInterval(iv2);if($("#it"))$("#it").textContent="";return}
+if(a=="int"){clearInterval(iv2);const w=+$("#iw").value,r=+$("#ir").value,n=+$("#in").value;if(!(w>0&&n>0))return;let t=0;const tick=()=>{const c=Math.floor(t/(w+r)),p=t%(w+r),el=$("#it");if(c>=n){clearInterval(iv2);if(el)el.textContent="Done!";return}if(p==0||p==w)navigator.vibrate?.(400);if(el)el.textContent=`Round ${c+1}: ${p<w?"WORK "+(w-p):"REST "+(w+r-p)}`;t++};tick();iv2=setInterval(tick,1000);return}
+if(a=="goals"){const g=[];for(const l of["Calories","Protein g","Carbs g","Fat g"]){const n=ask(l+" target");if(n===null)return;g.push(n)}M.goals=g}
+if(a=="eat")((M.food||={})[today()]||=[]).push(FOODS.concat(M.foods||[])[+$("#fd").value]);
+if(a=="uneat")M.food[today()].splice(+v,1);
+if(a=="food"){const n=prompt("Food ka naam aur serving");if(!n)return;const r=[n];for(const l of["Calories","Protein g","Carbs g","Fat g"]){const q=ask(l);if(q===null)return;r.push(q)}(M.foods||=[]).push(r)}
+if(a=="measure"){const t=["Chest","Waist","Arms","Thigh","Shoulder"].filter(k=>$("#m"+k).value).map(k=>k+" "+$("#m"+k).value).concat($("#mn").value||[]).join(", ");if(!t)return;(M.measure||=[]).push({d:today(),t})}
+if(a=="unpic"){if(!confirm("Photo delete karein?"))return;M.pics.splice(+v,1)}
+if(a=="color"){S.color=v;keep()}
+if(a=="tip")hint=["Planner: "+(M.plan?.[new Date().getDay()]||"aaj ke liye plan set nahi hai."),"Halke weight se shuru karo, movement control me rakho, jhatka mat do. Dard ho to ruk jao.","7-9 ghante neend, paani, aur same muscle ko aaram ka din do.","Paneer, dal, chana, soya, dahi aur doodh acche options hain."][v];
+if(a=="rem"){S.rem=$("#rem").value;keep();if(window.Notification)await Notification.requestPermission();alert("Reminder set")}
+if(a=="reset"){if(!confirm("SAB data delete hoga. Backup liya?")||!confirm("Pakka?"))return;await rq(store("readwrite").clear());localStorage.removeItem("ff_tick");localStorage.removeItem("ff_set");return location.reload()}
+saveM();show()});
+document.addEventListener("input",ev=>{const k=ev.target.dataset.me;if(k){(M.me||={})[k]=ev.target.value;saveM()}});
+document.addEventListener("change",async ev=>{const t=ev.target;if(t.id!="pic"||!t.files[0])return;const i=await createImageBitmap(t.files[0]),c=document.createElement("canvas"),k=Math.min(1,900/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);(M.pics||=[]).push({d:today(),u:c.toDataURL("image/jpeg",.8)});saveM();show()});
+setInterval(()=>{const n=new Date().toTimeString().slice(0,5);if(S.rem==n&&S.last!=today()){S.last=today();keep();navigator.vibrate?.(500);if(window.Notification?.permission=="granted"){try{new Notification("Fitfree: workout time!")}catch(e){alert("Fitfree: workout time!")}}else alert("Fitfree: workout time!")}},20000);
+if(location.protocol=="https:")navigator.serviceWorker?.register("sw.js");
+const KG=()=>S.unit=="lb"?2.20462:1,un=()=>S.unit||"kg",W=v=>Math.round(v*KG()*10)/10;
+const y=(a,t,v="",c="")=>`<button class="${c}" data-y="${a}" data-v="${esc(v)}">${t}</button>`;
+let gq="";
+const graph=(t,a)=>a.length<2?card2(t,'<p class="mu">Kam se kam 2 entries chahiye.</p>'):(()=>{const lo=Math.min(...a),r=Math.max(...a)-lo||1;return card2(t,`<svg viewBox="0 0 100 50" width="100%"><polyline fill="none" stroke="var(--ac)" stroke-width="1.5" points="${a.map((v,i)=>i/(a.length-1)*96+2+","+(46-(v-lo)/r*42)).join(" ")}"/></svg><div class="mu">${a[0]} → ${a.at(-1)}</div>`)})();
+const found=()=>{if(!gq)return"";const has=t=>String(t).toLowerCase().includes(gq);return E.filter(e=>has(e.name+e.part+e.notes)).map(e=>`<div>🏋️ ${esc(e.name)} (${esc(e.part)})</div>`).concat((M.history||[]).filter(h=>has(h.d+h.part+h.note+h.log.map(l=>l.name))).map(h=>`<div>📅 ${h.d} ${esc(h.part)}</div>`),FOODS.concat(M.foods||[]).filter(f=>has(f[0])).map(f=>`<div>🍲 ${esc(f[0])}: ${f[2]} g protein</div>`),Object.entries(M.plan||{}).filter(p=>has(p[1])).map(p=>`<div>🗓️ ${DAYS[p[0]]}: ${esc(p[1])}</div>`)).join("")||"Kuch nahi mila."};
+const h1=V.Home;V.Home=()=>h1()+card2("Sab kuch search karo",`<input id="gq" placeholder="Exercise, food, history" value="${esc(gq)}"><div id="gr">${found()}</div>`)+card2("Total workout time",`<div class="big">${(M.history||[]).reduce((n,h)=>n+h.min,0)} min</div>`);
+const pl=V.Planner;V.Planner=()=>pl()+(RO?"":[1,2,3,4,5,6,0].map(i=>{const d=M.dayx?.[i]||{};return `<details class="card" data-day="${i}"><summary>${DAYS[i]} exercises</summary><input data-min="${i}" type="number" placeholder="Duration (min)" value="${esc(d.min)}">${(d.ex||[]).map(id=>E.find(e=>e.id==id)).filter(Boolean).map(e=>`<div>${esc(e.name)} ${y("rm","×",i+"|"+e.id)}</div>`).join("")}<select data-addex="${i}"><option value="">+ Exercise add karo</option>${E.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("")}</select></details>`}).join(""));
+const p1=V.Progress;V.Progress=()=>{const pc=M.pics||[],hs=M.history||[];return p1()+graph("Weight graph ("+un()+")",(M.weights||[]).map(w=>W(w.kg)))+graph("Strength: har workout ka total kg",hs.map(h=>W(h.log.reduce((n,l)=>n+l.kg*l.reps,0))))+(pc.length>1?card2("Before / After",`<div class="grid"><div>${pc[0].d}<img src="${pc[0].u}"></div><div>${pc.at(-1).d}<img src="${pc.at(-1).u}"></div></div>`):"")+card2("History edit",hs.map((h,i)=>`<div>${h.d} ${esc(h.part)} <span class="mu">${esc(h.note)}</span> ${y("note","Note",i)}${y("hdel","Delete",i)}</div>`).join(""))};
+const pf=V.Profile;V.Profile=()=>pf()+(RO?"":card2("Weight unit",y("unit",un().toUpperCase()+" (badlo)"))+card2("Aur reminders",["Water","Meal","Protein","Rest day","Weight check"].map(k=>`${k}<input type="time" data-rem="${k}" value="${esc(S.rems?.[k])}">`).join(""))+card2("Warm-up, mobility, stretching",["March/jog 5 min","Arm circles 10+10","Leg swings 10 har side","Hip circles 10","Cat-cow 10","Chest stretch 30s","Hamstring stretch 30s","Quad stretch 30s"].map(t=>`<label><input type="checkbox">${t}</label><br>`).join("")));
+function party(){for(let i=0;i<60;i++){const p=document.createElement("i");p.style.cssText=`position:fixed;z-index:9;top:0;left:${Math.random()*98}vw;width:8px;height:12px;background:hsl(${i*47},90%,60%)`;document.body.append(p);p.animate([{transform:"translateY(-20px)"},{transform:`translateY(100vh) rotate(${Math.random()*720}deg)`}],{duration:1200+Math.random()*1200}).onfinish=()=>p.remove()}}
+document.addEventListener("click",ev=>{if(ev.target.closest('[data-w="finish"]')&&sum&&!matchMedia("(prefers-reduced-motion:reduce)").matches)party();const b=ev.target.closest("[data-y]");if(!b)return;const a=b.dataset.y,v=b.dataset.v;
+if(a=="unit"){S.unit=un()=="kg"?"lb":"kg";keep()}
+if(a=="note"){const n=prompt("Note",M.history[v].note||"");if(n===null)return;M.history[v].note=n}
+if(a=="hdel"){if(!confirm("History entry delete karein?"))return;M.history.splice(+v,1)}
+if(a=="rm"){const[d,id]=v.split("|");M.dayx[d].ex=M.dayx[d].ex.filter(e=>e!=id)}
+saveM();show();if(a=="rm")$(`[data-day="${v[0]}"]`).open=true});
+document.addEventListener("input",ev=>{const t=ev.target;if(t.id=="gq"){gq=t.value.toLowerCase();$("#gr").innerHTML=found()}if(t.dataset.min){((M.dayx||={})[t.dataset.min]||={}).min=t.value;saveM()}});
+document.addEventListener("change",ev=>{const t=ev.target,d=t.dataset.addex;if(t.dataset.rem){(S.rems||={})[t.dataset.rem]=t.value;keep();window.Notification?.requestPermission()}if(d&&t.value){const o=(M.dayx||={})[d]||={};o.ex=[...new Set([...(o.ex||[]),t.value])];saveM();show();$(`[data-day="${d}"]`).open=true}});
+const sent={};setInterval(()=>{const n=new Date().toTimeString().slice(0,5);for(const[k,t]of Object.entries(S.rems||{}))if(t==n&&sent[k]!=today()){sent[k]=today();navigator.vibrate?.(500);try{new Notification("Fitfree: "+k)}catch(e){alert("Reminder: "+k)}}},20000);
+const h2=V.Home;V.Home=()=>{const tiles=`<div class="tiles">${[["Workout","🏋️"],["Timer","⏱️"],["Diet","🥗"],["Progress","📈"]].map(t=>`<button data-a="tab" data-v="${t[0]}"><span>${t[1]}</span>${t[0]}</button>`).join("")}</div>`;
+const quote=["Aaj ka ek set kal ki taakat hai.","Consistency sabse bada supplement hai.","Dheere sahi, rukna nahi.","Form pehle, weight baad me.","Aaram bhi training ka hissa hai."][new Date().getDate()%5];
+const name=M.me?.name?"Hi "+esc(M.me.name)+" 👋":"Hi 👋";
+return h2().replace('<div class="card hero">',()=>`<p><b>${name}</b><br><span class="mu">${quote}</span></p>`+tiles+'<div class="card hero">')};
+let SH={};
+async function loadShared(){if(RO||location.protocol!="https:")return;try{const r=await fetch("content.json",{cache:"no-store"});if(!r.ok)return;const j=await r.json();SH=j.meta||{};for(const k in SH)if(M[k]===undefined)M[k]=structuredClone(SH[k]);for(const e of j.entries||[])if(!E.some(x=>x.id==e.id))E.push({...e,shared:true})}catch(e){}}
+const CRC=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+function zip(files){const out=[],dir=[];let off=0;const h=a=>{const b=[];for(const[v,n]of a)for(let i=0;i<n;i++)b.push(v>>>8*i&255);return new Uint8Array(b)};
+for(const[name,d]of files){const nm=new TextEncoder().encode(name);let c=-1;for(let i=0;i<d.length;i++)c=CRC[(c^d[i])&255]^(c>>>8);c=(c^-1)>>>0;
+const com=[[20,2],[0,2],[0,2],[0,2],[33,2],[c,4],[d.length,4],[d.length,4],[nm.length,2],[0,2]];
+out.push(h([[0x04034b50,4],...com]),nm,d);dir.push(h([[0x02014b50,4],[20,2],...com,[0,2],[0,2],[0,2],[0,4],[off,4]]),nm);off+=30+nm.length+d.length}
+const size=dir.reduce((n,x)=>n+x.length,0);return new Blob([...out,...dir,h([[0x06054b50,4],[0,4],[files.length,2],[files.length,2],[size,4],[off,4],[0,2]])],{type:"application/zip"})}
+const pf5=V.Profile;V.Profile=()=>pf5()+(RO||location.protocol!="https:"?"":card2("Sabko content dikhao",'<p class="mu">Aapki exercises, photos, videos, notes, planner, diet aur pre-workout steps sabko dikhenge. Weight, progress photos aur history nahi jayenge.</p><button class="pri" data-pub="1">content.json download karo</button>'));
+document.addEventListener("click",async ev=>{if(!ev.target.closest("[data-pub]"))return;if(!confirm("Ye content link wala koi bhi dekh sakega. Aage badhein?"))return;
+try{const entries=[];for(const e of E){const o={...e};delete o.shared;o.fav=false;for(const k of["videos","photos"])o[k]=await Promise.all((e[k]||[]).map(m=>typeof m=="string"?m:d2u(m)));entries.push(o)}
+const j=JSON.stringify({entries,meta:{plan:M.plan,diet:M.diet,pre:M.pre,dayx:M.dayx}}),size=new Blob([j]).size;if(size>25e6)return alert("content.json "+Math.round(size/1e6)+" MB ki hai. GitHub par 25 MB tak hi jaati hai. Videos kam ya chhoti karo.");download(j,"content.json")}catch(e){alert("File nahi bani. Dobara try karo.")}});
+(async()=>{const d=$("#data").textContent.trim();if(d){const j=JSON.parse(d);RO=true;E=j.entries||j;M=j.meta||{}}else try{const r=indexedDB.open("fitfree2",1);r.onupgradeneeded=()=>r.result.createObjectStore("e",{keyPath:"id"});db=await rq(r);const all=await rq(store("readonly").getAll());M=all.find(x=>x.id=="__meta")?.data||{};E=all.filter(x=>x.id!="__meta");navigator.storage?.persist?.()}catch(e){db=null}await loadShared();show()})();
+</script></body></html>
